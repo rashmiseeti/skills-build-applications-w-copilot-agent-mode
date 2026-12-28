@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props = {
   title: string;
   description: string;
-  endpoint: string;
+  load: () => Promise<Record<string, unknown>>;
   dataKey: string;
   emptyMessage: string;
   renderItem: (item: Record<string, unknown>) => ReactNode;
@@ -20,14 +19,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-export function CapabilityCard({ title, description, endpoint, dataKey, emptyMessage, renderItem }: Props) {
+export function CapabilityCard({ title, description, load, dataKey, emptyMessage, renderItem }: Props) {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
 
   useEffect(() => {
     let active = true;
     setState({ status: 'loading' });
 
-    getJson<Record<string, unknown>>(endpoint)
+    load()
       .then((response) => {
         const items = response[dataKey];
         if (!Array.isArray(items) || !items.every(isRecord)) {
@@ -45,7 +44,7 @@ export function CapabilityCard({ title, description, endpoint, dataKey, emptyMes
     return () => {
       active = false;
     };
-  }, [dataKey, endpoint, title]);
+  }, [dataKey, load, title]);
 
   return (
     <section className="card h-100">
