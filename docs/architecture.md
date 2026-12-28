@@ -30,20 +30,38 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Use React components with src/api/client.ts for fetches. Implement loading, empty, success, and accessible error states.
+- Logic tier decision: Keep Express routes thin and put validation and aggregation in octofitService.ts. Return 4xx for invalid input.
+- Data tier decision: Add required Mongoose fields to the User, Team, Activity, and Workout schemas. Add default members and upsert-based seed data.
+- Activity tracking approach: Validate IDs and existing user/team records in the service. Set points from minutes and set occurredAt to the current time.
+- Team management approach: Require name and mascot, preserve submitted members, and reject missing team names with 400.
+- Leaderboard approach:  Aggregate activity points by team, sort descending, and assign sequential ranks starting at 1.
+- Workout suggestions approach:Match the user by email, determine an endurance/strength focus from fitness goal or recent activities, and return matching workouts with a reason.
 
 ## Test plan
 
 Record the commands you run and what each failure means.
 
 - Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
+    -Initial result: 4 failed, 1 passed.
+  - Failure meaning: requires meaningful user identity and goals 10ms
+     × requires teams to have a name, mascot, and members array 6ms
+     × requires activities to connect users, teams, types, minutes, points, and dates 1ms
+     × defines workout suggestions with focus, duration, and difficulty 1ms
+  - Fix: Added required fields and reran the test.
+
 - API command: `npm run test:api --prefix octofit-tracker/backend`
+-Initial result: 4 failed
+  - Failure meaning:creates and lists valid activities while rejecting invalid input 86ms
+     × creates teams and exposes members 10ms
+     × orders leaderboard entries by total points 24ms
+     × suggests workouts that match each user activity pattern 26ms
+  - Fix: Added required fields and reran the test.
+
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
+-Initial result: 15 failed 
+  - Failure meaning: Unable to find an element with the text: /no teams/i.
+  - Fix: Added required fields and reran the test.
+
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
